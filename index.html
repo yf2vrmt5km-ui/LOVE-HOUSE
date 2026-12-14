@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOVE HOUSE</title>
+    <!-- 모바일 웹 앱(홈 화면 추가 및 전체 화면 실행) 설정 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="LOVE HOUSE">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#EC4899">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
+    <link id="web-manifest-link" rel="manifest" href="">
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FFF5F8;
+            color: #333333;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen bg-pink-100/60">
+
+    <!-- 모바일 앱 컨테이너 -->
+    <div class="w-full max-w-md bg-gradient-to-b from-white via-pink-50/40 to-white min-h-screen shadow-xl flex flex-col relative pb-24">
+        
+        <!-- 상단 헤더 -->
+        <header class="bg-white/95 backdrop-blur-md sticky top-0 z-20 px-5 py-4 border-b border-pink-100 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-black text-pink-500 tracking-tight flex items-center gap-2">
+                    <i class="fa-solid fa-house-chimney-heart"></i> LOVE HOUSE
+                </h1>
+                <p id="header-date" class="text-xs text-stone-500 mt-0.5 font-medium"></p>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <!-- 가족 링크 공유 및 바탕화면 앱 설치 안내 버튼 -->
+                <button onclick="openInstallShareModal()" class="flex items-center gap-1 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-full border border-pink-200 transition cursor-pointer" title="가족에게 링크 공유 및 앱 설치">
+                    <i class="fa-solid fa-mobile-screen text-xs text-pink-500"></i>
+                    <span class="text-[11px] font-bold text-pink-600">앱설치/공유</span>
+                </button>
+                <!-- 내 기기 역할 표시 및 변경 버튼 -->
+                <button onclick="openRoleModal()" id="current-user-badge" class="flex items-center gap-1.5 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-full border border-pink-200 transition cursor-pointer">
+                    <span id="header-user-emoji" class="text-sm">🧑</span>
+                    <span id="header-user-name" class="text-xs font-black text-pink-600">역할 선택</span>
+                    <i class="fa-solid fa-gear text-[10px] text-pink-400 ml-0.5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main class="flex-1 px-4 py-4 space-y-5 overflow-y-auto">
+
+            <!-- ================= [1. 홈 화면 탭] ================= -->
+            <section id="tab-home" class="space-y-5 fade-in">
+                
+                <!-- 1-1. 오늘의 명언 카드 -->
+                <div class="bg-gradient-to-r from-pink-100 via-rose-50 to-white p-4 rounded-2xl shadow-sm border border-pink-200/80 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-pink-600 bg-white/90 px-2.5 py-0.5 rounded-full shadow-2xs">
+                            ✨ 오늘의 위로와 응원
+                        </span>
+                        <button onclick="changeQuote()" class="text-xs text-pink-500 hover:text-pink-700 font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-right"></i> 다른 문구
+                        </button>
+                    </div>
+                    <p id="daily-quote-text" class="text-sm font-bold text-stone-800 leading-relaxed mt-2">
+                        "어제보다 조금 느려도 괜찮아요. 오늘도 당신만의 속도로 충분히 잘 걸어가고 있습니다."
+                    </p>
+                    <p id="daily-quote-author" class="text-xs text-stone-500 mt-1 text-right">- 오늘의 위로</p>
+                </div>
+
+                <!-- 1-2. 당일 일정 안내 배너 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-pink-100">
+                    <div class="flex justify-between items-center mb-2">
+                        <h2 class="text-sm font-bold text-stone-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bell text-pink-500"></i> 오늘의 일정 안내
+                        </h2>
+                        <button onclick="switchTab('calendar')" class="text-xs text-pink-500 font-semibold hover:underline">
+                            달력 보기 &gt;
+                        </button>
+                    </div>
+                    <div id="home-today-events" class="space-y-2">
+                        <!-- 당일 일정 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- 1-3. 우리 가족 5칸 일상 사진 공유 -->
+                <div>
+                    <div class="flex justify-between items-end mb-3 px-1">
+                        <div>
+                            <h2 class="text-base font-black text-stone-800">📸 오늘의 가족 일상</h2>
+                            <p id="photo-guide-text" class="text-xs text-stone-500">내 카드를 눌러 오늘의 사진을 올려보세요!</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 5칸 사진 그리드 -->
+                    <div id="family-photo-grid" class="grid grid-cols-2 gap-3">
+                        <!-- 5명의 사진 카드 생성 -->
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= [2. 일정 관리 탭] ================= -->
+            <section id="tab-calendar" class="hidden space-y-4 fade-in">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-pink-100">
+                    <!-- 달력 헤더 -->
+                    <div class="flex justify-between items-center mb-4">
+                        <button onclick="changeMonth(-1)" class="p-2 rounded-full hover:bg-pink-50 text-stone-600">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <h2 id="calendar-month-title" class="text-base font-black text-stone-800">2026년 12월</h2>
+                        <button onclick="changeMonth(1)" class="p-2 rounded-full hover:bg-pink-50 text-stone-600">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- 요일 표시 -->
+                    <div class="grid grid-cols-7 text-center text-xs font-bold text-stone-400 mb-2">
+                        <div class="text-red-400">일</div>
+                        <div>월</div>
+                        <div>화</div>
+                        <div>수</div>
+                        <div>목</div>
+                        <div>금</div>
+                        <div class="text-blue-400">토</div>
+                    </div>
+
+                    <!-- 날짜 그리드 -->
+                    <div id="calendar-days" class="grid grid-cols-7 gap-1 text-center text-sm">
+                        <!-- 날짜 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- 선택된 날짜의 일정 목록 및 추가 -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-pink-100 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 id="selected-date-label" class="text-sm font-bold text-pink-600">선택된 날짜 일정</h3>
+                    </div>
+
+                    <!-- 일정 입력 폼 -->
+                    <div class="flex gap-2">
+                        <input type="text" id="new-event-input" placeholder="예: 할머니 병원 예약, 가족 외식" 
+                            class="flex-1 text-sm border border-pink-200 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                        <button onclick="addEvent()" class="bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold px-4 py-2 rounded-xl transition">
+                            등록
+                        </button>
+                    </div>
+
+                    <!-- 해당 날짜 일정 리스트 -->
+                    <ul id="selected-date-events" class="space-y-2 pt-1">
+                        <!-- 일정 렌더링 -->
+                    </ul>
+                </div>
+            </section>
+
+
+            <!-- ================= [3. 공지 투표 탭] ================= -->
+            <section id="tab-vote" class="hidden space-y-4 fade-in">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-base font-black text-stone-800">🗳️ 가족 공지 및 투표</h2>
+                        <p class="text-xs text-stone-500">식당 예약, 병원 일정 등 가족 의견을 모아보세요!</p>
+                    </div>
+                    <button onclick="openVoteModal()" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> 새 투표
+                    </button>
+                </div>
+
+                <!-- 투표 카드 리스트 -->
+                <div id="vote-list" class="space-y-4">
+                    <!-- 투표 목록 렌더링 -->
+                </div>
+            </section>
+
+
+            <!-- ================= [4. 식사 유무 탭] ================= -->
+            <section id="tab-meal" class="hidden space-y-4 fade-in">
+                <div class="bg-pink-50/90 p-3.5 rounded-2xl border border-pink-200 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-base font-black text-pink-900">🍚 오늘의 가족 식사 체크</h2>
+                        <p class="text-xs text-pink-700 mt-0.5">내 식사만 체크할 수 있으며 자정에 자동 초기화됩니다.</p>
+                    </div>
+                    <button onclick="resetMealsManual()" class="text-xs bg-white text-pink-600 border border-pink-200 px-2.5 py-1.5 rounded-lg font-bold hover:bg-pink-100">
+                        전체 리셋
+                    </button>
+                </div>
+
+                <!-- 5명의 식사 상태 카드 -->
+                <div id="meal-members-container" class="space-y-4">
+                    <!-- 5명의 식사 카드 렌더링 -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 하단 내비게이션 바 -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-pink-100 flex justify-around py-2.5 px-2 z-30 shadow-lg">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center gap-1 text-pink-500 font-bold w-1/4">
+                <i class="fa-solid fa-house text-lg"></i>
+                <span class="text-[11px]">홈</span>
+            </button>
+            <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center gap-1 text-stone-400 font-medium w-1/4 hover:text-pink-500">
+                <i class="fa-solid fa-calendar-days text-lg"></i>
+                <span class="text-[11px]">일정</span>
+            </button>
+            <button onclick="switchTab('vote')" id="nav-vote" class="nav-btn flex flex-col items-center gap-1 text-stone-400 font-medium w-1/4 hover:text-pink-500">
+                <i class="fa-solid fa-check-to-slot text-lg"></i>
+                <span class="text-[11px]">공지투표</span>
+            </button>
+            <button onclick="switchTab('meal')" id="nav-meal" class="nav-btn flex flex-col items-center gap-1 text-stone-400 font-medium w-1/4 hover:text-pink-500">
+                <i class="fa-solid fa-utensils text-lg"></i>
+                <span class="text-[11px]">식사</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- 토스트 알림 메시지 -->
+    <div id="toast-msg" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-stone-800/90 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-50 opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
+        알림 메시지
+    </div>
+
+    <!-- ================= [모달 0: 기기별 내 역할 선택 (엄마 폰 / 아빠 폰 설정)] ================= -->
+    <div id="role-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-5 shadow-2xl fade-in text-center border border-pink-100">
+            <div class="space-y-1.5">
+                <div class="w-12 h-12 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center mx-auto text-xl mb-2">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <h3 class="font-black text-lg text-stone-800">지금 사용하는 휴대폰은 누구 건가요?</h3>
+                <p class="text-xs text-stone-500 leading-relaxed">
+                    선택하신 가족의 이름으로 이 기기에 설정되며,<br>
+                    <strong class="text-pink-600">본인의 사진과 식사 여부만 수정</strong>할 수 있습니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5" id="role-selection-buttons">
+                <!-- 자바스크립트로 5명 선택 버튼 생성 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= [모달 1: 사진 업로드 및 코멘트 작성] ================= -->
+    <div id="photo-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl fade-in">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 id="photo-modal-title" class="font-black text-base text-stone-800">내 일상 사진 올리기</h3>
+                <button onclick="closePhotoModal()" class="text-stone-400 hover:text-stone-700">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-3">
+                <label class="block w-full border-2 border-dashed border-pink-300 rounded-xl p-4 text-center cursor-pointer hover:bg-pink-50 transition">
+                    <i class="fa-solid fa-camera text-2xl text-pink-400 mb-1"></i>
+                    <p class="text-xs font-bold text-stone-600">사진 선택하기 (갤러리/카메라)</p>
+                    <input type="file" id="photo-file-input" accept="image/*" class="hidden" onchange="previewSelectedPhoto(event)">
+                </label>
+
+                <div id="photo-preview-box" class="hidden">
+                    <img id="photo-preview-img" src="" alt="미리보기" class="w-full h-44 object-cover rounded-xl border border-pink-100">
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-stone-600 block mb-1">오늘의 한마디</label>
+                    <input type="text" id="photo-caption-input" placeholder="예: 산책길에 꽃이 예뻐서 찍었어요!" 
+                        class="w-full text-sm border border-pink-200 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="closePhotoModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-sm font-bold">취소</button>
+                <button id="save-photo-btn" onclick="saveMemberPhoto()" class="flex-1 py-2.5 rounded-xl bg-pink-500 text-white text-sm font-bold hover:bg-pink-600">등록하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= [모달 2: 사진 크게 보기 (다른 가족 사진 클릭 시)] ================= -->
+    <div id="view-photo-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4" onclick="closeViewPhotoModal()">
+        <div class="bg-white w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl fade-in" onclick="event.stopPropagation()">
+            <div class="p-3.5 flex justify-between items-center border-b border-pink-100">
+                <span id="view-photo-author" class="text-sm font-black text-stone-800">가족 사진</span>
+                <button onclick="closeViewPhotoModal()" class="text-stone-400 hover:text-stone-700">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <img id="view-photo-img" src="" alt="크게 보기" class="w-full max-h-80 object-cover bg-stone-100">
+            <div class="p-4 bg-pink-50/60">
+                <p id="view-photo-caption" class="text-sm font-bold text-stone-800"></p>
+                <p id="view-photo-time" class="text-xs text-stone-400 mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= [모달 3: 새 공지 투표 만들기] ================= -->
+    <div id="vote-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl fade-in">
+            <div class="flex justify-between items-center border-b border-pink-100 pb-2">
+                <h3 class="font-black text-base text-stone-800">새 가족 투표 만들기</h3>
+                <button onclick="closeVoteModal()" class="text-stone-400 hover:text-stone-700">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs font-bold text-stone-600 block mb-1">투표 제목</label>
+                    <input type="text" id="vote-title-input" placeholder="예: 이번 주 토요일 저녁 외식 메뉴는?" 
+                        class="w-full text-sm border border-pink-200 rounded-xl px-3 py-2 focus:outline-none focus:border-pink-500">
+                </div>
+
+                <div class="space-y-2" id="vote-options-inputs">
+                    <label class="text-xs font-bold text-stone-600 block">선택 항목</label>
+                    <input type="text" class="vote-opt-field w-full text-sm border border-pink-200 rounded-xl px-3 py-2" placeholder="선택지 1 (예: 삼겹살)">
+                    <input type="text" class="vote-opt-field w-full text-sm border border-pink-200 rounded-xl px-3 py-2" placeholder="선택지 2 (예: 샤브샤브)">
+                    <input type="text" class="vote-opt-field w-full text-sm border border-pink-200 rounded-xl px-3 py-2" placeholder="선택지 3 (선택사항)">
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeVoteModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-sm font-bold">취소</button>
+                <button onclick="createNewVote()" class="flex-1 py-2.5 rounded-xl bg-pink-500 text-white text-sm font-bold hover:bg-pink-600">투표 올리기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= [모달 4: 가족 링크 공유 및 바탕화면 앱 설치 안내] ================= -->
+    <div id="install-share-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="closeInstallShareModal()">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl fade-in border border-pink-100 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center border-b border-pink-100 pb-3">
+                <h3 class="font-black text-base text-pink-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-heart"></i> 가족 폰에 앱 설치하기
+                </h3>
+                <button onclick="closeInstallShareModal()" class="text-stone-400 hover:text-stone-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- 1단계: 링크 공유하기 -->
+            <div class="bg-pink-50/80 p-3.5 rounded-2xl border border-pink-200 space-y-2.5">
+                <p class="text-xs font-black text-stone-800">1단계. 엄마·아빠·할머니·할아버지께 링크 보내기</p>
+                <p class="text-[11px] text-stone-600 leading-relaxed">
+                    아래 버튼을 눌러 링크를 복사한 뒤, 가족 카카오톡 방에 붙여넣어 보내주세요!
+                </p>
+                <div class="flex gap-2">
+                    <button onclick="copyAppLink()" class="flex-1 bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-link"></i> 앱 링크 복사하기
+                    </button>
+                    <button onclick="shareAppNative()" id="native-share-btn" class="bg-white hover:bg-pink-100 text-pink-600 border border-pink-300 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1 transition">
+                        <i class="fa-solid fa-share-nodes"></i> 바로공유
+                    </button>
+                </div>
+            </div>
+
+            <!-- 직접 설치 버튼 (지원 브라우저인 경우 표시) -->
+            <div id="direct-install-box" class="hidden">
+                <button onclick="triggerDirectInstall()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-sm py-3 rounded-2xl shadow-md flex items-center justify-center gap-2 animate-pulse">
+                    <i class="fa-solid fa-download"></i> 지금 내 폰 홈 화면에 앱 설치하기
+                </button>
+            </div>
+
+            <!-- 2단계: 기종별 바탕화면 아이콘 추가 안내 -->
+            <div class="space-y-2.5">
+                <p class="text-xs font-black text-stone-800">2단계. 홈 화면에 아이콘 만들어 앱처럼 쓰기</p>
+                
+                <!-- 갤럭시 / 안드로이드 안내 -->
+                <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200 space-y-1">
+                    <p class="text-xs font-black text-emerald-700 flex items-center gap-1.5">
+                        <i class="fa-brands fa-android"></i> 갤럭시 (삼성 인터넷 / 크롬)
+                    </p>
+                    <p class="text-[11px] text-stone-600 leading-relaxed">
+                        ① 링크를 열어 화면 오른쪽 위(또는 아래) <strong>[메뉴 ☰ 또는 ⋮]</strong> 누르기<br>
+                        ② <strong>[현재 페이지 추가] → [홈 화면]</strong> 선택 후 <strong>[추가]</strong> 누르기!
+                    </p>
+                </div>
+
+                <!-- 아이폰 안내 -->
+                <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200 space-y-1">
+                    <p class="text-xs font-black text-sky-700 flex items-center gap-1.5">
+                        <i class="fa-brands fa-apple"></i> 아이폰 (Safari 브라우저)
+                    </p>
+                    <p class="text-[11px] text-stone-600 leading-relaxed">
+                        ① 카톡에서 링크를 연 뒤 오른쪽 아래 <strong>[사파리(나침반)로 열기]</strong><br>
+                        ② 화면 맨 아래 가운데 <strong>[공유 버튼 <i class="fa-solid fa-arrow-up-from-bracket"></i>]</strong> 누르기<br>
+                        ③ 아래로 내려서 <strong>[홈 화면에 추가 +]</strong> 누르면 설치 완료!
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="closeInstallShareModal()" class="w-full py-2.5 rounded-xl bg-stone-800 text-white text-xs font-bold">
+                확인했어요!
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase 환경 설정 초기화 (GitHub Pages 등 외부 정적 호스팅에서도 오류 없이 동작하도록 안전 처리)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'love-house-family-app';
+        let firebaseConfig = {};
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        } catch (e) {
+            firebaseConfig = {};
+        }
+        const hasCloudConfig = Boolean(firebaseConfig && firebaseConfig.apiKey);
+        
+        let app = null;
+        let auth = null;
+        let db = null;
+        if (hasCloudConfig) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        }
+
+        let currentUserUid = null;
+        let sharedDocRef = null;
+        let deviceProfileDocRef = null;
+
+        // ================= [상수 및 기본 데이터] =================
+        const FAMILY_MEMBERS = [
+            { id: '엄마', emoji: '👩', role: '엄마', color: 'bg-rose-50 border-rose-200 text-rose-700' },
+            { id: '아빠', emoji: '👨', role: '아빠', color: 'bg-sky-50 border-sky-200 text-sky-700' },
+            { id: '나', emoji: '🧑', role: '나', color: 'bg-amber-50 border-amber-200 text-amber-700' },
+            { id: '할머니', emoji: '👵', role: '할머니', color: 'bg-purple-50 border-purple-200 text-purple-700' },
+            { id: '할아버지', emoji: '👴', role: '할아버지', color: 'bg-emerald-50 border-emerald-200 text-emerald-700' }
+        ];
+
+        function getTodayStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        const TODAY_STR = getTodayStr();
+
+        const QUOTES = [
+            { text: "어제보다 조금 느려도 괜찮아요. 오늘도 당신만의 속도로 충분히 잘 걸어가고 있습니다.", author: "오늘의 위로" },
+            { text: "가장 어두운 밤이 지나야 가장 빛나는 아침이 찾아옵니다. 오늘 당신의 하루에도 따뜻한 햇살이 가득하길.", author: "따뜻한 응원" },
+            { text: "지금까지 견뎌온 모든 날들이 모여, 앞으로 다가올 가장 아름다운 날들의 밑거름이 될 거예요.", author: "마음의 쉼표" },
+            { text: "완벽하지 않아도 괜찮습니다. 오늘 하루를 성실히 살아낸 당신은 이미 충분히 멋지고 소중한 사람입니다.", author: "자존감 한 줄" },
+            { text: "바람이 불어야 연이 높이 날아오르듯, 지금의 작은 흔들림도 당신이 더 높이 도약하기 위한 준비일 뿐입니다.", author: "희망의 메시지" },
+            { text: "지칠 땐 잠시 멈춰 숨을 고르세요. 당신이 걸어온 길 위에는 이미 수많은 꽃들이 피어나 있습니다.", author: "작은 휴식" },
+            { text: "별은 어둠 속에서 더욱 선명하게 빛납니다. 당신 안의 빛도 어떤 순간에도 결코 사라지지 않아요.", author: "감성 한마디" },
+            { text: "오늘 마주할 작은 기쁨들이 모여 당신의 일상을 환하게 밝혀줄 거예요. 언제나 당신을 응원합니다.", author: "행복의 주문" }
+        ];
+
+        // 앱 런타임 상태 변수
+        let myRole = null;
+        let quoteIndex = 0;
+        let tempPhotoDataUrl = '';
+        let viewYear = new Date().getFullYear();
+        let viewMonth = new Date().getMonth();
+        let selectedDateStr = TODAY_STR;
+
+        // 기본 초기 상태 생성 함수
+        function createDefaultSharedState() {
+            const defaultMeals = {};
+            FAMILY_MEMBERS.forEach(m => {
+                defaultMeals[m.id] = {
+                    아침: { status: 'none', menu: '' },
+                    점심: { status: 'none', menu: '' },
+                    저녁: { status: 'none', menu: '' }
+                };
+            });
+
+            return {
+                photos: {},
+                events: {
+                    [TODAY_STR]: [
+                        { id: 1, text: "우리 가족 건강하고 행복한 하루 보내기 💖", author: "LOVE HOUSE" }
+                    ]
+                },
+                votes: [
+                    {
+                        id: 101,
+                        title: "이번 주말 가족 외식 메뉴 정하기 🍽️",
+                        author: "엄마",
+                        options: [
+                            { id: "opt_1", text: "따뜻한 샤브샤브", voters: ["엄마"] },
+                            { id: "opt_2", text: "숯불 돼지갈비", voters: ["아빠"] },
+                            { id: "opt_3", text: "한정식 백반", voters: [] }
+                        ]
+                    }
+                ],
+                mealDate: TODAY_STR,
+                meals: defaultMeals
+            };
+        }
+
+        let sharedState = createDefaultSharedState();
+
+        // ================= [클라우드 및 로컬 저장소 동기화 함수] =================
+        const LOCAL_SHARED_KEY = 'love_house_shared_state_v1';
+        const LOCAL_ROLE_KEY = 'love_house_device_role_v1';
+
+        function saveToLocalBackup() {
+            try {
+                localStorage.setItem(LOCAL_SHARED_KEY, JSON.stringify(sharedState));
+            } catch (e) {
+                console.warn("로컬 저장 용량 초과 또는 제한:", e);
+            }
+        }
+
+        function loadFromLocalBackup() {
+            try {
+                const saved = localStorage.getItem(LOCAL_SHARED_KEY);
+                if (saved) {
+                    sharedState = { ...createDefaultSharedState(), ...JSON.parse(saved) };
+                }
+                const savedRole = localStorage.getItem(LOCAL_ROLE_KEY);
+                if (savedRole) {
+                    applyRoleUI(savedRole);
+                } else {
+                    openRoleModal();
+                }
+            } catch (e) {
+                openRoleModal();
+            }
+        }
+
+        async function syncStateToCloud(updatedFields) {
+            saveToLocalBackup();
+
+            if (!hasCloudConfig || !currentUserUid || !sharedDocRef) return;
+            try {
+                await setDoc(sharedDocRef, updatedFields, { merge: true });
+            } catch (err) {
+                console.error("데이터 저장 실패:", err);
+                showToast("데이터 저장 중 오류가 발생했습니다.");
+            }
+        }
+
+        // 인증 및 실시간 리스너 연결
+        async function initAppWithCloud() {
+            if (!hasCloudConfig) {
+                loadFromLocalBackup();
+                checkDailyMealReset();
+                renderAllViews();
+                return;
+            }
+
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) return;
+                    currentUserUid = user.uid;
+
+                    sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'family_hub', 'main_state');
+                    deviceProfileDocRef = doc(db, 'artifacts', appId, 'users', currentUserUid, 'settings', 'device_profile');
+
+                    const initialSnap = await getDoc(sharedDocRef);
+                    if (!initialSnap.exists()) {
+                        await setDoc(sharedDocRef, createDefaultSharedState());
+                    }
+
+                    const profileSnap = await getDoc(deviceProfileDocRef);
+                    if (profileSnap.exists() && profileSnap.data().role) {
+                        applyRoleUI(profileSnap.data().role);
+                    } else {
+                        openRoleModal();
+                    }
+
+                    onSnapshot(sharedDocRef, (docSnap) => {
+                        if (docSnap.exists()) {
+                            const data = docSnap.data();
+                            sharedState = { ...createDefaultSharedState(), ...data };
+                            checkDailyMealReset();
+                            renderAllViews();
+                        }
+                    }, (error) => {
+                        console.error("실시간 동기화 오류:", error);
+                    });
+                });
+            } catch (error) {
+                console.error("초기화 오류:", error);
+                loadFromLocalBackup();
+                renderAllViews();
+            }
+        }
+
+        // ================= [기기별 역할 선택 및 권한 관리] =================
+        window.openRoleModal = function() {
+            const btnContainer = document.getElementById('role-selection-buttons');
+            btnContainer.innerHTML = FAMILY_MEMBERS.map(m => {
+                const descText = m.id === '나'
+                    ? '모든 가족의 사진과 식사까지 전체 관리 가능 👑'
+                    : `${m.role}의 사진과 식사만 수정 가능`;
+                return `
+                <button onclick="selectDeviceRole('${m.id}')" 
+                    class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border-2 transition ${myRole === m.id ? 'border-pink-500 bg-pink-50' : 'border-pink-100 hover:border-pink-300 bg-white'}">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${m.emoji}</span>
+                        <div class="text-left">
+                            <p class="text-sm font-black text-stone-800">${m.role} 휴대폰</p>
+                            <p class="text-[11px] ${m.id === '나' ? 'text-pink-600 font-bold' : 'text-stone-500'}">${descText}</p>
+                        </div>
+                    </div>
+                    ${myRole === m.id ? '<span class="text-xs font-bold text-pink-600 bg-white px-2.5 py-1 rounded-full border border-pink-200">현재 선택됨</span>' : '<i class="fa-solid fa-chevron-right text-pink-300"></i>'}
+                </button>
+            `;}).join('');
+
+            document.getElementById('role-modal').classList.remove('hidden');
+        };
+
+        window.selectDeviceRole = async function(roleId) {
+            myRole = roleId;
+            applyRoleUI(roleId);
+            try { localStorage.setItem(LOCAL_ROLE_KEY, roleId); } catch (e) {}
+            document.getElementById('role-modal').classList.add('hidden');
+            const toastMsg = roleId === '나'
+                ? `'나'(전체 관리자)로 설정되어 가족 모두의 항목을 조정할 수 있습니다! 👑`
+                : `이 기기가 '${roleId}' 전용으로 설정되었습니다!`;
+            showToast(toastMsg);
+
+            if (hasCloudConfig && currentUserUid && deviceProfileDocRef) {
+                try {
+                    await setDoc(deviceProfileDocRef, { role: roleId, updatedAt: Date.now() }, { merge: true });
+                } catch (e) {
+                    console.error("역할 저장 실패:", e);
+                }
+            }
+            renderAllViews();
+        };
+
+        function applyRoleUI(roleId) {
+            myRole = roleId;
+            const memberObj = FAMILY_MEMBERS.find(m => m.id === roleId);
+            if (memberObj) {
+                document.getElementById('header-user-emoji').textContent = memberObj.emoji;
+                document.getElementById('header-user-name').textContent = roleId === '나' ? '나 (관리자)' : `${memberObj.role} 폰`;
+                document.getElementById('photo-guide-text').innerHTML = roleId === '나'
+                    ? `<strong class="text-pink-600">관리자 권한</strong>으로 모든 가족 카드를 눌러 사진을 관리할 수 있어요!`
+                    : `<strong class="text-pink-600">${memberObj.role}</strong> 카드를 눌러 오늘의 사진을 올려보세요!`;
+            }
+        }
+
+        // ================= [공통 유틸리티 및 화면 전환] =================
+        window.showToast = function(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2400);
+        };
+
+        window.switchTab = function(tabName) {
+            const tabs = ['home', 'calendar', 'vote', 'meal'];
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-pink-500', 'font-bold');
+                navBtn.classList.add('text-stone-400', 'font-medium');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            activeNav.classList.remove('text-stone-400', 'font-medium');
+            activeNav.classList.add('text-pink-500', 'font-bold');
+
+            renderAllViews();
+        };
+
+        function renderAllViews() {
+            renderHomeEvents();
+            renderPhotoGrid();
+            renderCalendar();
+            renderSelectedDateEvents();
+            renderVotes();
+            renderMeals();
+        }
+
+        // ================= [1. 홈 화면: 명언 & 당일 일정 & 5칸 사진] =================
+        function renderQuote() {
+            const q = QUOTES[quoteIndex];
+            document.getElementById('daily-quote-text').textContent = `"${q.text}"`;
+            document.getElementById('daily-quote-author').textContent = `- ${q.author}`;
+        }
+
+        window.changeQuote = function() {
+            quoteIndex = (quoteIndex + 1) % QUOTES.length;
+            renderQuote();
+        };
+
+        function renderHomeEvents() {
+            const container = document.getElementById('home-today-events');
+            const todayEvents = (sharedState.events && sharedState.events[TODAY_STR]) || [];
+
+            if (todayEvents.length === 0) {
+                container.innerHTML = `
+                    <p class="text-xs text-stone-400 py-2 text-center bg-pink-50/50 rounded-xl">
+                        오늘 등록된 일정이 없습니다. 편안한 하루 보내세요! 😊
+                    </p>`;
+                return;
+            }
+
+            container.innerHTML = todayEvents.map(ev => `
+                <div class="flex items-center justify-between bg-pink-50/80 px-3 py-2 rounded-xl border border-pink-100">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                        <span class="text-xs font-bold text-stone-800">${ev.text}</span>
+                    </div>
+                    <span class="text-[11px] text-pink-600 font-semibold">${ev.author}</span>
+                </div>
+            `).join('');
+        }
+
+        // 현재 편집 중인 사진 대상 멤버 ID ('나'인 경우 다른 가족 사진도 대신 편집 가능)
+        let editingPhotoMemberId = null;
+
+        function renderPhotoGrid() {
+            const grid = document.getElementById('family-photo-grid');
+            const isAdmin = (myRole === '나');
+            grid.innerHTML = FAMILY_MEMBERS.map((member, idx) => {
+                const photoData = (sharedState.photos && sharedState.photos[member.id]) || { img: '', caption: '', time: '' };
+                const hasPhoto = Boolean(photoData.img);
+                const isMine = (myRole === member.id);
+                const canEdit = isMine || isAdmin;
+                const spanClass = idx === 4 ? 'col-span-2' : 'col-span-1';
+                const imgHeightClass = idx === 4 ? 'h-40' : 'h-32';
+
+                const clickAction = canEdit 
+                    ? `openPhotoModal('${member.id}')` 
+                    : `handleOtherMemberPhotoClick('${member.id}')`;
+
+                return `
+                <div onclick="${clickAction}" 
+                    class="${spanClass} bg-white rounded-2xl p-2.5 shadow-sm border ${isMine ? 'border-pink-400 ring-2 ring-pink-100' : 'border-pink-100'} cursor-pointer hover:border-pink-400 transition flex flex-col justify-between relative">
+                    
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs font-black px-2 py-0.5 rounded-full border ${member.color}">
+                                ${member.emoji} ${member.role}
+                            </span>
+                            ${isMine ? '<span class="text-[10px] font-black bg-pink-500 text-white px-1.5 py-0.5 rounded-md">나</span>' : ''}
+                        </div>
+                        <span class="text-[10px] text-stone-400">${hasPhoto ? photoData.time : '미등록'}</span>
+                    </div>
+
+                    ${hasPhoto ? `
+                        <div class="relative rounded-xl overflow-hidden ${imgHeightClass} bg-pink-50/40 group">
+                            <img src="${photoData.img}" alt="${member.role} 일상" class="w-full h-full object-cover">
+                            ${canEdit ? '<span class="absolute bottom-1.5 right-1.5 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded-full font-bold"><i class="fa-solid fa-pen mr-1"></i>수정</span>' : ''}
+                        </div>
+                        <p class="text-xs text-stone-700 font-medium mt-2 line-clamp-1">${photoData.caption || '오늘의 일상 공유!'}</p>
+                    ` : `
+                        <div class="${imgHeightClass} rounded-xl border-2 border-dashed ${canEdit ? 'border-pink-300 bg-pink-50/50 text-pink-500' : 'border-pink-100 bg-pink-50/20 text-stone-400'} flex flex-col items-center justify-center transition">
+                            <i class="fa-solid ${canEdit ? 'fa-camera' : 'fa-image'} text-xl mb-1"></i>
+                            <span class="text-[11px] font-bold">${isMine ? '내 사진 올리기' : (isAdmin ? `${member.role} 사진 올리기` : '사진 기다리는 중')}</span>
+                        </div>
+                        <p class="text-[11px] text-stone-400 mt-2 text-center">${canEdit ? '터치해서 일상을 공유하세요!' : `${member.role}의 소식을 기다려요`}</p>
+                    `}
+                </div>
+                `;
+            }).join('');
+        }
+
+        window.handleOtherMemberPhotoClick = function(memberId) {
+            if (!myRole) {
+                openRoleModal();
+                return;
+            }
+            const photoData = sharedState.photos && sharedState.photos[memberId];
+            if (photoData && photoData.img) {
+                document.getElementById('view-photo-author').textContent = `${memberId}의 오늘 일상`;
+                document.getElementById('view-photo-img').src = photoData.img;
+                document.getElementById('view-photo-caption').textContent = photoData.caption || '';
+                document.getElementById('view-photo-time').textContent = photoData.time ? `등록 시간: ${photoData.time}` : '';
+                document.getElementById('view-photo-modal').classList.remove('hidden');
+            } else {
+                showToast(`'${memberId}'의 사진은 ${memberId} 휴대폰에서만 올릴 수 있어요!`);
+            }
+        };
+
+        window.closeViewPhotoModal = function() {
+            document.getElementById('view-photo-modal').classList.add('hidden');
+        };
+
+        window.openPhotoModal = function(memberId) {
+            if (!myRole) {
+                openRoleModal();
+                return;
+            }
+            if (myRole !== memberId && myRole !== '나') {
+                showToast(`본인(${myRole})의 사진만 올릴 수 있습니다!`);
+                return;
+            }
+
+            editingPhotoMemberId = memberId;
+            const currentData = (sharedState.photos && sharedState.photos[memberId]) || { img: '', caption: '' };
+            document.getElementById('photo-modal-title').textContent = `${memberId}의 일상 사진 올리기`;
+            document.getElementById('photo-caption-input').value = currentData.caption || '';
+            
+            if (currentData.img) {
+                tempPhotoDataUrl = currentData.img;
+                document.getElementById('photo-preview-img').src = currentData.img;
+                document.getElementById('photo-preview-box').classList.remove('hidden');
+            } else {
+                tempPhotoDataUrl = '';
+                document.getElementById('photo-preview-box').classList.add('hidden');
+            }
+
+            document.getElementById('photo-modal').classList.remove('hidden');
+        };
+
+        window.closePhotoModal = function() {
+            document.getElementById('photo-modal').classList.add('hidden');
+            document.getElementById('photo-file-input').value = '';
+        };
+
+        window.previewSelectedPhoto = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 640;
+                    const scaleSize = MAX_WIDTH / img.width;
+                    canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
+                    canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    tempPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+                    document.getElementById('photo-preview-img').src = tempPhotoDataUrl;
+                    document.getElementById('photo-preview-box').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.saveMemberPhoto = async function() {
+            if (!myRole) return;
+            const targetId = editingPhotoMemberId || myRole;
+            if (!tempPhotoDataUrl) {
+                showToast('먼저 사진을 선택해주세요!');
+                return;
+            }
+            const btn = document.getElementById('save-photo-btn');
+            btn.disabled = true;
+            btn.textContent = '저장 중...';
+
+            const caption = document.getElementById('photo-caption-input').value.trim();
+            const now = new Date();
+            const timeStr = `${now.getHours() >= 12 ? '오후' : '오전'} ${String(now.getHours() % 12 || 12).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const updatedPhotos = {
+                ...(sharedState.photos || {}),
+                [targetId]: {
+                    img: tempPhotoDataUrl,
+                    caption: caption || '오늘의 일상 공유해요 😊',
+                    time: timeStr
+                }
+            };
+
+            sharedState.photos = updatedPhotos;
+            await syncStateToCloud({ photos: updatedPhotos });
+
+            btn.disabled = false;
+            btn.textContent = '등록하기';
+            closePhotoModal();
+            renderPhotoGrid();
+            showToast(`${targetId}의 사진이 가족 모두에게 공유되었습니다!`);
+        };
+
+        // ================= [2. 일정 관리 (달력)] =================
+        function renderCalendar() {
+            document.getElementById('calendar-month-title').textContent = `${viewYear}년 ${viewMonth + 1}월`;
+            const daysContainer = document.getElementById('calendar-days');
+            daysContainer.innerHTML = '';
+
+            const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+            const lastDate = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                daysContainer.innerHTML += `<div></div>`;
+            }
+
+            for (let d = 1; d <= lastDate; d++) {
+                const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const isToday = dateStr === TODAY_STR;
+                const isSelected = dateStr === selectedDateStr;
+                const hasEvent = sharedState.events && sharedState.events[dateStr] && sharedState.events[dateStr].length > 0;
+
+                let btnClass = 'h-10 rounded-xl flex flex-col items-center justify-center relative font-semibold transition cursor-pointer ';
+                if (isSelected) {
+                    btnClass += 'bg-pink-500 text-white shadow-sm';
+                } else if (isToday) {
+                    btnClass += 'bg-pink-100 text-pink-700 font-black';
+                } else {
+                    btnClass += 'hover:bg-pink-50 text-stone-700';
+                }
+
+                daysContainer.innerHTML += `
+                    <button onclick="selectDate('${dateStr}')" class="${btnClass}">
+                        <span>${d}</span>
+                        ${hasEvent ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-pink-500'} mt-0.5"></span>` : ''}
+                    </button>
+                `;
+            }
+        }
+
+        window.changeMonth = function(delta) {
+            viewMonth += delta;
+            if (viewMonth < 0) {
+                viewMonth = 11;
+                viewYear--;
+            } else if (viewMonth > 11) {
+                viewMonth = 0;
+                viewYear++;
+            }
+            renderCalendar();
+        };
+
+        window.selectDate = function(dateStr) {
+            selectedDateStr = dateStr;
+            renderCalendar();
+            renderSelectedDateEvents();
+        };
+
+        function renderSelectedDateEvents() {
+            const [y, m, d] = selectedDateStr.split('-');
+            document.getElementById('selected-date-label').textContent = `📅 ${Number(m)}월 ${Number(d)}일 가족 일정`;
+            
+            const listEl = document.getElementById('selected-date-events');
+            const list = (sharedState.events && sharedState.events[selectedDateStr]) || [];
+
+            if (list.length === 0) {
+                listEl.innerHTML = `<li class="text-xs text-stone-400 text-center py-3">등록된 일정이 없습니다.</li>`;
+                return;
+            }
+
+            listEl.innerHTML = list.map(ev => `
+                <li class="flex items-center justify-between bg-stone-50 px-3 py-2.5 rounded-xl border border-stone-200/70">
+                    <div>
+                        <p class="text-xs font-bold text-stone-800">${ev.text}</p>
+                        <span class="text-[10px] text-stone-500">작성자: ${ev.author}</span>
+                    </div>
+                    <button onclick="deleteEvent('${selectedDateStr}', ${ev.id})" class="text-stone-400 hover:text-red-500 p-1">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        window.addEvent = async function() {
+            if (!myRole) { openRoleModal(); return; }
+            const input = document.getElementById('new-event-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('일정 내용을 입력해주세요!');
+                return;
+            }
+
+            const currentEvents = { ...(sharedState.events || {}) };
+            if (!currentEvents[selectedDateStr]) {
+                currentEvents[selectedDateStr] = [];
+            }
+
+            currentEvents[selectedDateStr].push({
+                id: Date.now(),
+                text: text,
+                author: myRole
+            });
+
+            input.value = '';
+            sharedState.events = currentEvents;
+            await syncStateToCloud({ events: currentEvents });
+            renderCalendar();
+            renderSelectedDateEvents();
+            if (selectedDateStr === TODAY_STR) renderHomeEvents();
+            showToast('일정이 가족 달력에 등록되었습니다!');
+        };
+
+        window.deleteEvent = async function(dateStr, eventId) {
+            const currentEvents = { ...(sharedState.events || {}) };
+            if (!currentEvents[dateStr]) return;
+
+            currentEvents[dateStr] = currentEvents[dateStr].filter(e => e.id !== eventId);
+            sharedState.events = currentEvents;
+            await syncStateToCloud({ events: currentEvents });
+            renderCalendar();
+            renderSelectedDateEvents();
+            if (dateStr === TODAY_STR) renderHomeEvents();
+            showToast('일정이 삭제되었습니다.');
+        };
+
+        // ================= [3. 공지 투표 기능] =================
+        function renderVotes() {
+            const container = document.getElementById('vote-list');
+            const votes = sharedState.votes || [];
+
+            if (votes.length === 0) {
+                container.innerHTML = `<p class="text-xs text-stone-400 text-center py-8 bg-white rounded-2xl border">진행 중인 투표가 없습니다.</p>`;
+                return;
+            }
+
+            container.innerHTML = votes.map(vote => {
+                const totalVotes = vote.options.reduce((sum, opt) => sum + (opt.voters ? opt.voters.length : 0), 0);
+
+                const optionsHtml = vote.options.map(opt => {
+                    const voters = opt.voters || [];
+                    const isVotedByMe = myRole && voters.includes(myRole);
+                    const percent = totalVotes > 0 ? Math.round((voters.length / totalVotes) * 100) : 0;
+
+                    return `
+                    <div onclick="toggleVoteOption(${vote.id}, '${opt.id}')" 
+                        class="relative overflow-hidden rounded-xl border p-3 cursor-pointer transition ${isVotedByMe ? 'border-pink-500 bg-pink-50/40' : 'border-pink-100 hover:border-pink-300 bg-white'}">
+                        
+                        <div class="absolute inset-y-0 left-0 bg-pink-100/70 transition-all duration-300" style="width: ${percent}%"></div>
+                        
+                        <div class="relative z-10 flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid ${isVotedByMe ? 'fa-circle-check text-pink-600' : 'fa-regular fa-circle text-stone-400'}"></i>
+                                <span class="text-xs font-bold text-stone-800">${opt.text}</span>
+                            </div>
+                            <span class="text-xs font-black text-pink-600">${voters.length}명</span>
+                        </div>
+
+                        ${voters.length > 0 ? `
+                            <div class="relative z-10 flex flex-wrap gap-1 mt-1.5 pl-5">
+                                ${voters.map(v => `<span class="text-[10px] bg-white/90 text-stone-600 px-1.5 py-0.5 rounded border border-stone-200 font-semibold">${v}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                    `;
+                }).join('');
+
+                return `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-pink-100 space-y-3">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] font-bold bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full">작성: ${vote.author}</span>
+                            <h3 class="text-sm font-black text-stone-800 mt-1.5">${vote.title}</h3>
+                        </div>
+                        <button onclick="deleteVote(${vote.id})" class="text-stone-300 hover:text-red-500 text-xs p-1">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        ${optionsHtml}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        window.toggleVoteOption = async function(voteId, optionId) {
+            if (!myRole) { openRoleModal(); return; }
+            const updatedVotes = JSON.parse(JSON.stringify(sharedState.votes || []));
+            const vote = updatedVotes.find(v => v.id === voteId);
+            if (!vote) return;
+            const option = vote.options.find(o => o.id === optionId);
+            if (!option) return;
+
+            if (!option.voters) option.voters = [];
+            const idx = option.voters.indexOf(myRole);
+            if (idx > -1) {
+                option.voters.splice(idx, 1);
+            } else {
+                option.voters.push(myRole);
+            }
+
+            sharedState.votes = updatedVotes;
+            renderVotes();
+            await syncStateToCloud({ votes: updatedVotes });
+        };
+
+        window.openVoteModal = function() {
+            if (!myRole) { openRoleModal(); return; }
+            document.getElementById('vote-title-input').value = '';
+            document.querySelectorAll('.vote-opt-field').forEach(el => el.value = '');
+            document.getElementById('vote-modal').classList.remove('hidden');
+        };
+
+        window.closeVoteModal = function() {
+            document.getElementById('vote-modal').classList.add('hidden');
+        };
+
+        window.createNewVote = async function() {
+            if (!myRole) return;
+            const title = document.getElementById('vote-title-input').value.trim();
+            if (!title) {
+                showToast('투표 제목을 입력해주세요!');
+                return;
+            }
+
+            const optInputs = Array.from(document.querySelectorAll('.vote-opt-field'))
+                .map(el => el.value.trim())
+                .filter(val => val !== '');
+
+            if (optInputs.length < 2) {
+                showToast('선택 항목을 최소 2개 이상 입력해주세요!');
+                return;
+            }
+
+            const newVote = {
+                id: Date.now(),
+                title: title,
+                author: myRole,
+                options: optInputs.map((text, index) => ({
+                    id: `opt_${Date.now()}_${index}`,
+                    text: text,
+                    voters: []
+                }))
+            };
+
+            const updatedVotes = [newVote, ...(sharedState.votes || [])];
+            sharedState.votes = updatedVotes;
+            closeVoteModal();
+            renderVotes();
+            await syncStateToCloud({ votes: updatedVotes });
+            showToast('새 가족 투표가 등록되었습니다!');
+        };
+
+        window.deleteVote = async function(voteId) {
+            const updatedVotes = (sharedState.votes || []).filter(v => v.id !== voteId);
+            sharedState.votes = updatedVotes;
+            renderVotes();
+            await syncStateToCloud({ votes: updatedVotes });
+            showToast('투표가 삭제되었습니다.');
+        };
+
+        // ================= [4. 식사 유무 및 희망 메뉴 기능 (본인 및 관리자 수정 가능)] =================
+        async function checkDailyMealReset() {
+            const currentToday = getTodayStr();
+            if (sharedState.mealDate && sharedState.mealDate !== currentToday) {
+                const resetMeals = {};
+                FAMILY_MEMBERS.forEach(m => {
+                    resetMeals[m.id] = {
+                        아침: { status: 'none', menu: '' },
+                        점심: { status: 'none', menu: '' },
+                        저녁: { status: 'none', menu: '' }
+                    };
+                });
+                sharedState.mealDate = currentToday;
+                sharedState.meals = resetMeals;
+                await syncStateToCloud({ mealDate: currentToday, meals: resetMeals });
+                showToast('새로운 하루가 시작되어 식사 체크가 초기화되었습니다!');
+            }
+        }
+
+        function renderMeals() {
+            const container = document.getElementById('meal-members-container');
+            const mealTypes = ['아침', '점심', '저녁'];
+            const isAdmin = (myRole === '나');
+
+            container.innerHTML = FAMILY_MEMBERS.map(member => {
+                const memberMeals = (sharedState.meals && sharedState.meals[member.id]) || {
+                    아침: { status: 'none', menu: '' },
+                    점심: { status: 'none', menu: '' },
+                    저녁: { status: 'none', menu: '' }
+                };
+                const isMine = (myRole === member.id);
+                const canEdit = isMine || isAdmin;
+
+                const slotsHtml = mealTypes.map(type => {
+                    const data = memberMeals[type] || { status: 'none', menu: '' };
+                    const isEat = data.status === 'eat';
+                    const isSkip = data.status === 'skip';
+
+                    return `
+                    <div class="bg-pink-50/30 p-2.5 rounded-xl border border-pink-100 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-stone-700 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span> ${type}
+                            </span>
+                            
+                            ${canEdit ? `
+                                <div class="flex gap-1.5">
+                                    <button onclick="setMealStatus('${member.id}', '${type}', 'eat')" 
+                                        class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isEat ? 'bg-emerald-500 text-white shadow-sm' : 'bg-white text-stone-500 border border-stone-200 hover:bg-emerald-50'}">
+                                        먹음 😋
+                                    </button>
+                                    <button onclick="setMealStatus('${member.id}', '${type}', 'skip')" 
+                                        class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${isSkip ? 'bg-rose-500 text-white shadow-sm' : 'bg-white text-stone-500 border border-stone-200 hover:bg-rose-50'}">
+                                        안 먹음 🙅
+                                    </button>
+                                </div>
+                            ` : `
+                                <div>
+                                    ${isEat ? '<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700">먹음 😋</span>' : 
+                                      isSkip ? '<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-700">안 먹음 🙅</span>' : 
+                                      '<span class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-200/60 text-stone-400">미체크</span>'}
+                                </div>
+                            `}
+                        </div>
+
+                        ${isEat ? (canEdit ? `
+                            <div class="flex items-center gap-1.5 pt-1 fade-in">
+                                <span class="text-[11px] font-bold text-emerald-700 whitespace-nowrap">먹고 싶은 메뉴:</span>
+                                <input type="text" 
+                                    value="${data.menu || ''}" 
+                                    onchange="updateMealMenu('${member.id}', '${type}', this.value)"
+                                    placeholder="예: 김치찌개, 계란말이" 
+                                    class="flex-1 text-xs bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500 font-medium">
+                            </div>
+                        ` : `
+                            <div class="flex items-center gap-1.5 pt-1">
+                                <span class="text-[11px] font-bold text-emerald-700">희망 메뉴:</span>
+                                <span class="text-xs font-semibold text-stone-700">${data.menu ? data.menu : '아직 적지 않았어요'}</span>
+                            </div>
+                        `) : ''}
+                    </div>
+                    `;
+                }).join('');
+
+                return `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border ${isMine ? 'border-pink-400 ring-2 ring-pink-100' : 'border-pink-100'} space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-pink-50 pb-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-sm font-black px-2.5 py-0.5 rounded-full border ${member.color}">
+                                ${member.emoji} ${member.role}
+                            </span>
+                            ${isMine ? '<span class="text-[10px] font-black bg-pink-500 text-white px-2 py-0.5 rounded-md">내 식사 체크</span>' : (isAdmin ? '<span class="text-[10px] font-bold bg-pink-100 text-pink-600 px-2 py-0.5 rounded-md">대신 체크 가능</span>' : '')}
+                        </div>
+                        <span class="text-[11px] text-stone-400 font-medium">아침 · 점심 · 저녁</span>
+                    </div>
+                    <div class="space-y-2">
+                        ${slotsHtml}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        window.setMealStatus = async function(memberId, mealType, status) {
+            if (myRole !== memberId && myRole !== '나') {
+                showToast(`본인(${myRole})의 식사만 체크할 수 있습니다!`);
+                return;
+            }
+            const updatedMeals = JSON.parse(JSON.stringify(sharedState.meals || {}));
+            if (!updatedMeals[memberId]) {
+                updatedMeals[memberId] = {
+                    아침: { status: 'none', menu: '' },
+                    점심: { status: 'none', menu: '' },
+                    저녁: { status: 'none', menu: '' }
+                };
+            }
+
+            const current = updatedMeals[memberId][mealType];
+            current.status = (current.status === status) ? 'none' : status;
+
+            sharedState.meals = updatedMeals;
+            renderMeals();
+            await syncStateToCloud({ meals: updatedMeals, mealDate: getTodayStr() });
+        };
+
+        window.updateMealMenu = async function(memberId, mealType, menuText) {
+            if (myRole !== memberId && myRole !== '나') return;
+            const updatedMeals = JSON.parse(JSON.stringify(sharedState.meals || {}));
+            updatedMeals[memberId][mealType].menu = menuText.trim();
+
+            sharedState.meals = updatedMeals;
+            await syncStateToCloud({ meals: updatedMeals, mealDate: getTodayStr() });
+            showToast(`${memberId}의 ${mealType} 희망 메뉴가 저장되었습니다!`);
+        };
+
+        window.resetMealsManual = async function() {
+            const resetMeals = {};
+            FAMILY_MEMBERS.forEach(m => {
+                resetMeals[m.id] = {
+                    아침: { status: 'none', menu: '' },
+                    점심: { status: 'none', menu: '' },
+                    저녁: { status: 'none', menu: '' }
+                };
+            });
+            sharedState.mealDate = getTodayStr();
+            sharedState.meals = resetMeals;
+            renderMeals();
+            await syncStateToCloud({ mealDate: getTodayStr(), meals: resetMeals });
+            showToast('가족 전체 식사 체크가 리셋되었습니다!');
+        };
+
+        // ================= [5. PWA 홈 화면 설치 및 링크 공유 기능] =================
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const installBox = document.getElementById('direct-install-box');
+            if (installBox) installBox.classList.remove('hidden');
+        });
+
+        function setupPWAEnvironment() {
+            try {
+                const svgIcon = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                    <rect width="512" height="512" rx="115" fill="#EC4899"/>
+                    <path d="M256 112L96 248h48v152h224V248h48L256 112z" fill="#FFFFFF"/>
+                    <path d="M256 340c-38-28-64-52-64-82 0-22 18-40 40-40 13 0 24 6 24 16 0-10 11-16 24-16 22 0 40 18 40 40 0 30-26 54-64 82z" fill="#EC4899"/>
+                </svg>`.trim();
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+                const appleIconLink = document.getElementById('apple-touch-icon-link');
+                if (appleIconLink) appleIconLink.href = iconUrl;
+
+                const manifestObj = {
+                    name: "LOVE HOUSE - 우리 가족 소통방",
+                    short_name: "LOVE HOUSE",
+                    description: "엄마, 아빠, 나, 할머니, 할아버지가 함께 쓰는 가족 소통 앱",
+                    start_url: window.location.href,
+                    display: "standalone",
+                    background_color: "#FFF5F8",
+                    theme_color: "#EC4899",
+                    icons: [
+                        {
+                            src: iconUrl,
+                            sizes: "512x512",
+                            type: "image/svg+xml",
+                            purpose: "any maskable"
+                        }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('web-manifest-link');
+                if (manifestLink) manifestLink.href = manifestUrl;
+            } catch (err) {
+                console.error("PWA 설정 중 오류:", err);
+            }
+        }
+
+        window.openInstallShareModal = function() {
+            document.getElementById('install-share-modal').classList.remove('hidden');
+        };
+
+        window.closeInstallShareModal = function() {
+            document.getElementById('install-share-modal').classList.add('hidden');
+        };
+
+        window.triggerDirectInstall = async function() {
+            if (!deferredInstallPrompt) {
+                showToast('브라우저 메뉴에서 [홈 화면에 추가]를 눌러주세요!');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('LOVE HOUSE 앱이 홈 화면에 설치되었습니다!');
+                document.getElementById('direct-install-box').classList.add('hidden');
+            }
+            deferredInstallPrompt = null;
+        };
+
+        window.copyAppLink = function() {
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('링크가 복사되었습니다! 가족 카톡방에 붙여넣으세요 💖');
+            } catch (e) {
+                showToast('링크 복사에 실패했습니다. 주소창 링크를 복사해주세요.');
+            }
+            document.body.removeChild(tempInput);
+        };
+
+        window.shareAppNative = async function() {
+            const shareData = {
+                title: 'LOVE HOUSE - 우리 가족 소통방',
+                text: '엄마, 아빠, 할머니, 할아버지! 우리 가족 소통 앱이에요. 링크 누르고 홈 화면에 추가해 주세요 ❤️',
+                url: window.location.href
+            };
+
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                } catch (err) {
+                    // 사용자가 공유 창을 닫은 경우 무시
+                }
+            } else {
+                copyAppLink();
+            }
+        };
+
+        // ================= [초기 실행] =================
+        window.onload = function() {
+            setupPWAEnvironment();
+
+            const now = new Date();
+            const weekDays = ['일', '월', '화', '수', '목', '금', '토'];
+            document.getElementById('header-date').textContent = 
+                `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${weekDays[now.getDay()]})`;
+
+            renderQuote();
+            renderAllViews();
+            initAppWithCloud();
+
+            // 1분마다 자정이 지났는지 확인하여 식사 상태 자동 리셋
+            setInterval(checkDailyMealReset, 60000);
+        };
+    </script>
+</body>
+</html>
